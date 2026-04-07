@@ -3,7 +3,7 @@ Tool to automatically convert web specialised .vtt files to .ass files which are
 
 .vtt files generally fail to display all text when there are multiple dialogues at a time on media players, 
 meanwhile a basic .ass conversion will allow multiple dialogues but often have all text overlap upon one another.
-You can fix this using subtitle edit, but it would have to be manually edited one by one, so I made a tool which utilizes subtitle edit in an automated way.
+You can fix this using subtitle edit, but I find it inconvenient to do so each time I get a show, so I made a tool which can do it right in my shows folder.
 
 The python file is responsible for formatting the text overlaps correctly, the bat file is for everything else.
 
