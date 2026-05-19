@@ -1,25 +1,7 @@
-#!/usr/bin/env python3
-"""
-fix_ass_overlaps.py
-
-Post-process .ass subtitle files so that lines which are on screen at the
-same time are stacked vertically instead of drawn on top of each other.
-
-Multi-line texts, or text long enough to wrap, are measured and adjusted
-so they don't flow into the lines above or below them.
-
-Usage
-  python fix_ass_overlaps.py            - fix every *.ass in the current dir
-  python fix_ass_overlaps.py a.ass b.ass - fix specific files
-"""
-
 import math
 import re
 import sys
 from pathlib import Path
-
-
-# helpers
 
 def _cs(t: str) -> int:
     """ASS timestamp (H:MM:SS.cc) _ centiseconds."""
@@ -68,13 +50,12 @@ def _count_rows(text: str, chars_per_line: float) -> int:
     clean = _strip_tags(text).rstrip()
     if not clean:
         return 1
-    # Split on ASS hard-breaks and soft-breaks
     segments = re.split(r"\\[Nn]", clean)
     total = 0
     for seg in segments:
         seg = seg.strip()
         if not seg:
-            total += 1          # blank line still occupies a row
+            total += 1         
             continue
         total += max(1, math.ceil(len(seg) / chars_per_line))
     return max(1, total)
@@ -98,17 +79,6 @@ def fix_file(path: Path) -> None:
     usable_x     = max(res_x - fontsize * 2, res_x * 0.8)
     chars_per_line = max(20.0, usable_x / (fontsize * 0.55))
 
-    # collect every dialog line
-    #   [0]  "Dialogue: <layer>"
-    #   [1]  start timestamp
-    #   [2]  end timestamp
-    #   [3]  style
-    #   [4]  name
-    #   [5]  MarginL
-    #   [6]  MarginR
-    #   [7]  MarginV   - modify this
-    #   [8]  effect
-    #   [9]  text 
     dial: list[tuple[int, list[str]]] = []
     for idx, text in enumerate(file_lines):
         if not text.startswith("Dialogue:"):
@@ -128,7 +98,7 @@ def fix_file(path: Path) -> None:
     # Slot 0 = bottom, slot 1 = above slot 0, etc.
     order = sorted(range(len(dial)), key=lambda i: times[i][0])
     slots: list[int] = [0] * len(dial)
-    slot_end: dict[int, int] = {}   # slot - centisecond it becomes free
+    slot_end: dict[int, int] = {}
 
     for i in order:
         start, end = times[i]
@@ -142,7 +112,7 @@ def fix_file(path: Path) -> None:
         print(f"  {path.name}: no overlapping lines, skipped")
         return
 
-    # rewrite MarginV
+    # rewrite MarginV for correct spacing
     for j, (line_idx, parts) in enumerate(dial):
         slot = slots[j]
         if slot == 0:

@@ -1,25 +1,5 @@
 @echo off
 setlocal enabledelayedexpansion
-:: ============================================================
-:: VTT to ASS Converter using Subtitle Edit
-::
-:: Can be placed at a parent directory containing multiple show
-:: folders, or at the current directory
-::
-::   - Converts any .vtt files found directly in the folder
-::   - If no .vtt files are found but a vtt_originals subfolder
-::     exists with .vtt files inside, prompts to move them back
-::     and re-convert, incase I provide updates to the tool which
-::     improve conversion.
-::   - Runs fix_ass_overlaps.py to stack simultaneous lines atop 
-::     one another
-::   - Moves original .vtt files into a new vtt_originals subfolder
-::
-:: Requires:
-::   - Subtitle Edit      (set SE_PATH below)
-::   - Python 3 on PATH   (for overlap fix; skipped if absent)
-::   - fix_ass_overlaps.py in the same folder as this .bat
-:: ============================================================
 
 set "SE_PATH=C:\Program Files\Subtitle Edit\SubtitleEdit.exe"
 set "VTT_FOLDER=vtt_originals"
@@ -56,11 +36,9 @@ if not exist "%PY_SCRIPT%" (
     )
 )
 
-:: Process the current directory, then each subdirectory
 call :process_folder "%WORK_DIR%"
 
 for /d %%D in ("%WORK_DIR%\*") do (
-    :: Never recurse into any folder named vtt_originals
     if /i not "%%~nxD"=="%VTT_FOLDER%" (
         call :process_folder "%%~fD"
     )
@@ -80,9 +58,6 @@ pause
 exit /b 0
 
 
-:: ════════════════════════════════════════════════════════════
-:: Subroutine :process_folder  <full-folder-path>
-:: ════════════════════════════════════════════════════════════
 :process_folder
 set "DIR=%~1"
 set "has_vtt=0"
@@ -101,8 +76,6 @@ echo ============================================================
 echo  Folder : %DIR%
 echo ============================================================
 
-:: If VTTs are only in vtt_originals, offer to move them back
-
 if "!has_vtt!"=="0" (
     echo [INFO] No .vtt files here, but "%VTT_FOLDER%\" has some.
     echo.
@@ -118,7 +91,7 @@ if "!has_vtt!"=="0" (
 REM 1 / 3: Convert
 echo [1/3] Converting .vtt files to .ass ...
 pushd "%DIR%"
-"%SE_PATH%" /convert *.vtt AdvancedSubStationAlpha /overwrite
+"%SE_PATH%" 
 popd
 
 REM 2 / 3: Fix overlaps
